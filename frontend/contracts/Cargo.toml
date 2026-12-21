@@ -1,0 +1,55 @@
+[workspace]
+resolver = "2"
+members = [
+    # Vendored verbatim from OpenZeppelin/stellar-contracts tag v0.9.0-rc.1,
+    # examples/confidential/* (package names kept, so the wasm outputs are
+    # confidential_<x>_example.wasm).
+    "verifier",
+    "auditor",
+    "compliant-token",
+    "allowlist-policy",
+    # Deployed directly (not through the factory) by the institution space.
+    "permissioned-token",
+    # Upstream's factory, extended append-only with the demo-owned kinds.
+    "factory",
+    # Demo-owned: upstream ships no vanilla token and no blocklist policy.
+    "vanilla-token",
+    "blocklist-policy",
+]
+
+[workspace.package]
+authors = ["brozorec"]
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/brozorec/stellar-confidential-token-demo"
+version = "0.1.0"
+
+# Every OpenZeppelin crate comes from the stellar-contracts tag v0.9.0-rc.1
+# (1f88887, pinned by Cargo.lock): the circuits, VKs and wire format all move
+# together between releases. The release candidate is not on crates.io, and
+# its Cargo version is still 0.8.0, so the tag, not a version, identifies it.
+# All five crates must come from the same source, or the git stellar-confidential
+# and a crates.io stellar-contract-utils would be two incompatible copies.
+# Transitive deps (soroban-poseidon, ultrahonk_soroban_verifier) resolve from
+# crates.io; stellar-governance comes from the same tag.
+#
+# soroban-sdk 28's build.rs refuses any wasm build that `stellar contract build`
+# did not start, so build through scripts/build-contracts.sh, not `cargo build`.
+[workspace.dependencies]
+soroban-sdk = "28.0.0"
+stellar-access = { git = "https://github.com/OpenZeppelin/stellar-contracts", tag = "v0.9.0-rc.1" }
+stellar-confidential = { git = "https://github.com/OpenZeppelin/stellar-contracts", tag = "v0.9.0-rc.1" }
+stellar-contract-utils = { git = "https://github.com/OpenZeppelin/stellar-contracts", tag = "v0.9.0-rc.1" }
+stellar-macros = { git = "https://github.com/OpenZeppelin/stellar-contracts", tag = "v0.9.0-rc.1" }
+stellar-tokens = { git = "https://github.com/OpenZeppelin/stellar-contracts", tag = "v0.9.0-rc.1" }
+
+# Soroban release profile: optimize for wasm code size and determinism.
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+debug = 0
+strip = "symbols"
+debug-assertions = false
+panic = "abort"
+codegen-units = 1
+lto = true
